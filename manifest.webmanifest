@@ -1,0 +1,17 @@
+{
+  "name": "Trống nền",
+  "short_name": "Trống nền",
+  "description": "Trống nền cho người chơi guitar: Bolero, Slow Rock, Rumba, Cha Cha… có trống báo, theo bài, bắt nhịp ca sĩ.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14110f",
+  "theme_color": "#14110f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

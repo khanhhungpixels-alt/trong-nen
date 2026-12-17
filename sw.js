@@ -1,0 +1,108 @@
+// Service worker: lưu app và tiếng trống vào máy để chơi được cả khi không có mạng.
+// - Trang (HTML): lấy bản mới trên mạng trước, mất mạng thì dùng bản đã lưu.
+// - File build (assets/, có mã băm trong tên): lấy từ bộ nhớ trước.
+// - Tiếng trống, biểu tượng: dùng bản đã lưu ngay, đồng thời cập nhật ngầm.
+const CACHE = 'trong-nen-v2';
+// Bỏ qua header Vary (vd. Vary: Origin): trang nạp module gửi kèm Origin nên tra bộ nhớ sẽ trượt
+const MATCH = { ignoreVary: true };
+const KITS = ['acoustic', 'electronic', 'unplugged', 'common'];
+
+// Lưu từng file (cache.addAll báo lỗi "Entry already exists" trên một số trình duyệt)
+async function store(cache, urls, required) {
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`${res.status} ${url}`);
+      await cache.put(url, res);
+    } catch (err) {
+      if (required) throw err;
+    }
+  }
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const base = new URL('./', self.location).href;
+      await store(cache, ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'], true);
+      // File JS/CSS của bản build đang dùng
+      const html = await (await cache.match(base, MATCH)).text();
+      const assets = [...html.matchAll(/(?:src|href)="\.?\/?(assets\/[^"]+)"/g)].map((m) => base + m[1]);
+      await store(cache, assets, true);
+      // Toàn bộ tiếng trống thật của mọi bộ (bỏ qua bộ nào chưa có)
+      for (const kit of KITS) {
+        try {
+          const url = `${base}samples/${kit}/kit.json`;
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          await cache.put(url, res.clone());
+          const m = await res.json();
+          const files = new Set();
+          for (const spec of Object.values(m.instruments ?? {})) {
+            for (const item of spec) {
+              if (typeof item === 'string') files.add(item);
+              else for (const f of item.files ?? []) files.add(f);
+            }
+          }
+          await store(cache, [...files].map((f) => `${base}samples/${kit}/${encodeURIComponent(f)}`), false);
+        } catch {
+          /* thiếu một bộ thì vẫn cài được */
+        }
+      }
+      await self.skipWaiting();
+    })(),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+      await self.clients.claim();
+    })(),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const path = new URL(req.url).pathname;
+
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          caches.open(CACHE).then((c) => c.put('./', res.clone()));
+          return res;
+        })
+        .catch(() => caches.match('./', MATCH)),
+    );
+    return;
+  }
+  if (path.includes('/assets/')) {
+    event.respondWith(
+      caches.match(req, MATCH).then(
+        (hit) =>
+          hit ??
+          fetch(req).then((res) => {
+            if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
+            return res;
+          }),
+      ),
+    );
+    return;
+  }
+  // Tiếng trống, kit.json, biểu tượng, manifest: dùng ngay bản đã lưu, cập nhật ngầm
+  event.respondWith(
+    caches.match(req, MATCH).then((hit) => {
+      const net = fetch(req)
+        .then((res) => {
+          if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
+          return res;
+        })
+        .catch(() => hit);
+      return hit ?? net;
+    }),
+  );
+});
