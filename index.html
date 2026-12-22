@@ -12,29 +12,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Trống nền" />
-    <script type="module" crossorigin src="./assets/index-DgvAkytx.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BV5NHWLw.css">
+    <script type="module" crossorigin src="./assets/index-Cg4eA1Pd.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BMG-LfJ8.css">
   </head>
   <body>
     <main class="app">
       <header class="top">
-        <h1>Trống nền</h1>
-        <span class="style-name" id="styleName">Bolero</span>
-        <div class="views" role="tablist">
-          <button id="viewStage" role="tab">Sân khấu</button>
-          <button id="viewEdit" role="tab">Soạn</button>
+        <div class="modes" role="tablist">
+          <button id="modeFree" role="tab">Chơi tự do</button>
+          <button id="modeSong" role="tab">Theo bài</button>
         </div>
+        <button id="helpOpen" class="icon-btn" aria-label="Hướng dẫn">?</button>
       </header>
-
-      <nav class="styles edit-only" id="styles" aria-label="Chọn điệu"></nav>
-      <nav class="sounds" id="sounds" aria-label="Tiếng trống">
-        <small class="kit-info" id="kitInfo" role="status"></small>
-      </nav>
-
-      <div class="modes edit-only" role="tablist">
-        <button id="modeFree" role="tab">Chơi tự do</button>
-        <button id="modeSong" role="tab">Theo bài</button>
-      </div>
 
       <section class="status" aria-live="polite">
         <div class="warn" id="warnLabel"></div>
@@ -46,31 +35,15 @@
         </div>
       </section>
 
-      <section class="tempo">
-        <button class="step edit-only" data-delta="-5" aria-label="Giảm 5">−5</button>
-        <button class="step" data-delta="-1" aria-label="Giảm 1">−1</button>
-        <div class="tempo-display">
-          <span id="tempoValue">72</span>
-          <small>BPM</small>
+      <section class="play">
+        <div class="parts free-only">
+          <button id="partA" class="part"><b>A</b> <span>Phiên khúc</span></button>
+          <button id="partB" class="part"><b>B</b> <span>Điệp khúc</span></button>
         </div>
-        <button class="step" data-delta="1" aria-label="Tăng 1">+1</button>
-        <button class="step edit-only" data-delta="5" aria-label="Tăng 5">+5</button>
-        <input id="tempoSlider" class="edit-only" type="range" min="40" max="160" value="72" aria-label="Tempo" />
-        <button id="tap" class="tap edit-only">Gõ tempo</button>
-      </section>
-
-      <section class="parts free-only">
-        <button id="partA" class="part">
-          <b>A</b>
-          <span>Phiên khúc</span>
-        </button>
-        <button id="partB" class="part">
-          <b>B</b>
-          <span>Điệp khúc</span>
-        </button>
-      </section>
-
-      <section class="live">
+        <div class="song-bar song-only">
+          <select id="songSelect" aria-label="Chọn bài"></select>
+          <button id="songOpen">Soạn bài</button>
+        </div>
         <button id="main" class="main-btn">
           <span class="lbl">▶ CHƠI</span>
           <small class="sub">bấm khi sẵn sàng</small>
@@ -78,7 +51,7 @@
         <div class="live-row">
           <button id="fill" class="fill free-only">
             <span class="lbl">TRỐNG BÁO</span>
-            <small class="sub">giữ: báo rồi dừng chờ ca sĩ</small>
+            <small class="sub">giữ: báo rồi dừng chờ</small>
           </button>
           <button id="ending" class="ending">
             <span class="lbl">KẾT BÀI</span>
@@ -87,20 +60,32 @@
         </div>
       </section>
 
-      <section class="song song-only edit-only" id="songPanel">
-        <div class="song-head">
-          <select id="songSelect" aria-label="Chọn bài"></select>
-          <button id="songNew">Bài mới</button>
-          <button id="songCopy">Nhân bản</button>
-          <button id="songDelete">Xoá</button>
+      <section class="setup">
+        <div class="setup-row">
+          <button id="styleOpen" class="style-open" aria-haspopup="dialog">
+            <small id="styleMeter">Điệu</small>
+            <span><b id="styleName">Bolero</b> ▾</span>
+          </button>
+          <div class="sounds" id="sounds" role="group" aria-label="Tiếng trống"></div>
         </div>
-        <div class="song-file">
-          <button id="songExport" title="Tải bài đang chọn về máy thành file .json">⇩ Xuất bài này</button>
-          <button id="songExportAll" title="Tải tất cả bài về một file .json">⇩ Xuất tất cả</button>
-          <button id="songImport" title="Mở file .json đã xuất để thêm bài">⇧ Nhập từ file</button>
-          <input id="songImportFile" type="file" accept=".json,application/json" hidden />
+        <div class="setup-row tempo">
+          <button class="step" data-delta="-1" aria-label="Chậm lại">−</button>
+          <div class="tempo-display"><span id="tempoValue">72</span> <small>BPM</small></div>
+          <button class="step" data-delta="1" aria-label="Nhanh lên">+</button>
+          <button id="tap" class="tap">Gõ tempo</button>
         </div>
-        <div class="song-msg" id="songMsg" role="status"></div>
+        <div class="kit-info" id="kitInfo" role="status"></div>
+      </section>
+    </main>
+
+    <dialog id="styleDialog" aria-label="Chọn điệu" autofocus>
+      <div class="dlg-head"><h2>Chọn điệu</h2><button data-close>Đóng</button></div>
+      <nav class="styles" id="styles"></nav>
+    </dialog>
+
+    <dialog id="songDialog" class="sheet" aria-label="Soạn bài" autofocus>
+      <div class="dlg-head"><h2>Soạn bài</h2><button data-close>Xong</button></div>
+      <section class="song" id="songPanel">
         <input id="songName" class="song-name" maxlength="60" placeholder="Tên bài" />
         <div class="song-info" id="songInfo"></div>
         <ol class="song-parts" id="songParts"></ol>
@@ -124,6 +109,18 @@
             </select>
           </label>
         </div>
+        <div class="song-msg" id="songMsg" role="status"></div>
+        <div class="song-head">
+          <button id="songNew">Bài mới</button>
+          <button id="songCopy">Nhân bản</button>
+          <button id="songDelete">Xoá</button>
+        </div>
+        <div class="song-file">
+          <button id="songExport" title="Tải bài đang chọn về máy thành file .json">⇩ Xuất bài này</button>
+          <button id="songExportAll" title="Tải tất cả bài về một file .json">⇩ Xuất tất cả</button>
+          <button id="songImport" title="Mở file .json đã xuất để thêm bài">⇧ Nhập từ file</button>
+          <input id="songImportFile" type="file" accept=".json,application/json" hidden />
+        </div>
         <p class="song-note">
           Đoạn A dùng tiếng trống phiên khúc, B dùng tiếng trống điệp khúc. Bật “Báo” thì ô cuối của đoạn
           là trống báo dẫn vào đoạn sau. Bật “Dừng” thì hết đoạn trống chốt một phát rồi im, chờ bạn bấm
@@ -132,9 +129,11 @@
           thì bấm Xuất, rồi ở máy kia bấm Nhập từ file; bài nhập được thêm mới, không ghi đè bài đang có.
         </p>
       </section>
+    </dialog>
 
-      <details class="help edit-only">
-        <summary>Phím tắt và pedal</summary>
+    <dialog id="helpDialog" class="sheet" aria-label="Hướng dẫn" autofocus>
+      <div class="dlg-head"><h2>Hướng dẫn</h2><button data-close>Đóng</button></div>
+      <div class="help">
         <ul>
           <li>
             Nút <b>CHÍNH</b> (<kbd>Space</kbd>, pedal 2: <kbd>←</kbd> <kbd>↑</kbd> <kbd>Page Up</kbd>, <kbd>G</kbd>):
@@ -149,7 +148,7 @@
           <li><kbd>T</kbd> Gõ tempo, <kbd>+</kbd> / <kbd>−</kbd> Tempo, <kbd>S</kbd> Đổi sang điệu kế tiếp</li>
           <li>
             Bắt nhịp: bấm đúng phách 1 khi ca sĩ vào, trống về phách 1 ngay lúc bấm. Gõ tiếp 2–3 lần theo
-            từng phách để chỉnh luôn tempo.
+            từng phách để chỉnh luôn tempo. Giữ nút − / + để đổi tempo nhanh.
           </li>
         </ul>
         <p>
@@ -159,7 +158,7 @@
           mặc định của điệu đó. Pedal lật trang Bluetooth thường gửi các phím mũi tên hoặc Page Up/Down nên
           dùng được luôn.
         </p>
-      </details>
-    </main>
+      </div>
+    </dialog>
   </body>
 </html>
