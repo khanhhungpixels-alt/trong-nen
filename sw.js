@@ -2,7 +2,7 @@
 // - Trang (HTML): lấy bản mới trên mạng trước, mất mạng thì dùng bản đã lưu.
 // - File build (assets/, có mã băm trong tên): lấy từ bộ nhớ trước.
 // - Tiếng trống, biểu tượng: dùng bản đã lưu ngay, đồng thời cập nhật ngầm.
-const CACHE = 'trong-nen-v2';
+const CACHE = 'trong-nen-v3';
 // Bỏ qua header Vary (vd. Vary: Origin): trang nạp module gửi kèm Origin nên tra bộ nhớ sẽ trượt
 const MATCH = { ignoreVary: true };
 const KITS = ['acoustic', 'electronic', 'unplugged', 'common'];
