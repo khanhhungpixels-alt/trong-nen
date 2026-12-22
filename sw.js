@@ -3,7 +3,7 @@
 // - File build (assets/, có mã băm trong tên): lấy từ bộ nhớ trước.
 // - Danh sách tiếng (kit.json): lấy bản mới trên mạng trước, để luôn khớp với mã app.
 // - Tiếng trống, biểu tượng: dùng bản đã lưu ngay, đồng thời cập nhật ngầm.
-const CACHE = 'trong-nen-v8';
+const CACHE = 'trong-nen-v9';
 // Bỏ qua header Vary (vd. Vary: Origin): trang nạp module gửi kèm Origin nên tra bộ nhớ sẽ trượt
 const MATCH = { ignoreVary: true };
 const KITS = ['electronic', 'unplugged', 'common'];
@@ -32,7 +32,7 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       const base = new URL('./', self.location).href;
-      await store(cache, ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'], true);
+      await store(cache, ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg', './icons/logo.svg'], true);
       // File JS/CSS của bản build đang dùng
       const html = await (await cache.match(base, MATCH)).text();
       const assets = [...html.matchAll(/(?:src|href)="\.?\/?(assets\/[^"]+)"/g)].map((m) => base + m[1]);
