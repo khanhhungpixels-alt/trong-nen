@@ -12,8 +12,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Trống nền" />
-    <script type="module" crossorigin src="./assets/index-BBcv1yNu.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Cdon403a.css">
+    <script type="module" crossorigin src="./assets/index-Bk4mQzhA.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BV_U0Y-P.css">
   </head>
   <body>
     <main class="app">
@@ -27,7 +27,9 @@
       </header>
 
       <nav class="styles edit-only" id="styles" aria-label="Chọn điệu"></nav>
-      <nav class="variants" id="variants" aria-label="Kiểu trống"></nav>
+      <nav class="sounds" id="sounds" aria-label="Tiếng trống">
+        <small class="kit-info" id="kitInfo" role="status"></small>
+      </nav>
 
       <div class="modes edit-only" role="tablist">
         <button id="modeFree" role="tab">Chơi tự do</button>
@@ -132,12 +134,7 @@
       </section>
 
       <section class="options edit-only">
-        <label class="kit">
-          Bộ tiếng trống
-          <select id="kitSel"></select>
-        </label>
         <label><input id="tambourine" type="checkbox" /> Thêm tambourine</label>
-        <small class="kit-info" id="kitInfo"></small>
         <label><input id="countIn" type="checkbox" checked /> Đếm vào 1 ô nhịp</label>
         <label class="vol">
           Âm lượng

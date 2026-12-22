@@ -3,10 +3,10 @@
 // - File build (assets/, có mã băm trong tên): lấy từ bộ nhớ trước.
 // - Danh sách tiếng (kit.json): lấy bản mới trên mạng trước, để luôn khớp với mã app.
 // - Tiếng trống, biểu tượng: dùng bản đã lưu ngay, đồng thời cập nhật ngầm.
-const CACHE = 'trong-nen-v4';
+const CACHE = 'trong-nen-v5';
 // Bỏ qua header Vary (vd. Vary: Origin): trang nạp module gửi kèm Origin nên tra bộ nhớ sẽ trượt
 const MATCH = { ignoreVary: true };
-const KITS = ['acoustic', 'electronic', 'unplugged', 'common'];
+const KITS = ['electronic', 'unplugged', 'common'];
 
 // Lưu từng file (cache.addAll báo lỗi "Entry already exists" trên một số trình duyệt)
 async function store(cache, urls, required) {
