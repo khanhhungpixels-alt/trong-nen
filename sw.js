@@ -1,8 +1,9 @@
 // Service worker: lưu app và tiếng trống vào máy để chơi được cả khi không có mạng.
 // - Trang (HTML): lấy bản mới trên mạng trước, mất mạng thì dùng bản đã lưu.
 // - File build (assets/, có mã băm trong tên): lấy từ bộ nhớ trước.
+// - Danh sách tiếng (kit.json): lấy bản mới trên mạng trước, để luôn khớp với mã app.
 // - Tiếng trống, biểu tượng: dùng bản đã lưu ngay, đồng thời cập nhật ngầm.
-const CACHE = 'trong-nen-v3';
+const CACHE = 'trong-nen-v4';
 // Bỏ qua header Vary (vd. Vary: Origin): trang nạp module gửi kèm Origin nên tra bộ nhớ sẽ trượt
 const MATCH = { ignoreVary: true };
 const KITS = ['acoustic', 'electronic', 'unplugged', 'common'];
@@ -20,6 +21,12 @@ async function store(cache, urls, required) {
   }
 }
 
+// Sao bản trả về NGAY (trước khi trang đọc hết nội dung), rồi mới lưu
+function save(key, res) {
+  const copy = res.clone();
+  caches.open(CACHE).then((c) => c.put(key, copy)).catch(() => {});
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
@@ -34,7 +41,7 @@ self.addEventListener('install', (event) => {
       for (const kit of KITS) {
         try {
           const url = `${base}samples/${kit}/kit.json`;
-          const res = await fetch(url);
+          const res = await fetch(url, { cache: 'no-cache' });
           if (!res.ok) continue;
           await cache.put(url, res.clone());
           const m = await res.json();
@@ -71,12 +78,24 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache' })
         .then((res) => {
-          caches.open(CACHE).then((c) => c.put('./', res.clone()));
+          if (res.ok) save('./', res);
           return res;
         })
         .catch(() => caches.match('./', MATCH)),
+    );
+    return;
+  }
+  if (path.endsWith('/kit.json')) {
+    const url = req.url.split('?')[0]; // app thêm ?v=... theo bản build
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then((res) => {
+          if (res.ok) save(url, res);
+          return res;
+        })
+        .catch(async () => (await caches.match(url, MATCH)) ?? Response.error()),
     );
     return;
   }
@@ -86,19 +105,19 @@ self.addEventListener('fetch', (event) => {
         (hit) =>
           hit ??
           fetch(req).then((res) => {
-            if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
+            if (res.ok) save(req, res);
             return res;
           }),
       ),
     );
     return;
   }
-  // Tiếng trống, kit.json, biểu tượng, manifest: dùng ngay bản đã lưu, cập nhật ngầm
+  // Tiếng trống, biểu tượng, manifest: dùng ngay bản đã lưu, cập nhật ngầm
   event.respondWith(
     caches.match(req, MATCH).then((hit) => {
       const net = fetch(req)
         .then((res) => {
-          if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
+          if (res.ok) save(req, res);
           return res;
         })
         .catch(() => hit);
